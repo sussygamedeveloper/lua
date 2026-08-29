@@ -1,0 +1,328 @@
+local InventoryViewer = {}
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local activeViewers = {}
+
+local function createGUI(playerName)
+	local Converted = {
+		["_Inventory"] = Instance.new("ScreenGui");
+		["_Main"] = Instance.new("Frame");
+		["_Items"] = Instance.new("ScrollingFrame");
+		["_Template"] = Instance.new("Frame");
+		["_UICorner"] = Instance.new("UICorner");
+		["_Name"] = Instance.new("TextLabel");
+		["_UICorner1"] = Instance.new("UICorner");
+		["_Image"] = Instance.new("ImageLabel");
+		["_UICorner2"] = Instance.new("UICorner");
+		["_UIListLayout"] = Instance.new("UIListLayout");
+		["_PlayerName"] = Instance.new("TextLabel");
+		["_UICorner3"] = Instance.new("UICorner");
+		["_UICorner4"] = Instance.new("UICorner");
+	}
+
+	Converted["_Inventory"].Enabled = true
+	Converted["_Inventory"].ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	Converted["_Inventory"].Name = playerName .. "'s Viewer"
+	Converted["_Inventory"].Parent = game.Players.LocalPlayer.PlayerGui
+
+	Converted["_Main"].BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+	Converted["_Main"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Main"].BorderSizePixel = 0
+	Converted["_Main"].Position = UDim2.new(0.176578224, 0, 0.512575924, 0)
+	Converted["_Main"].Size = UDim2.new(0.178865507, 0, 0.185602769, 0)
+	Converted["_Main"].Name = "Main"
+	Converted["_Main"].Parent = Converted["_Inventory"]
+
+	Converted["_Items"].ScrollBarImageColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Items"].Active = true
+	Converted["_Items"].BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+	Converted["_Items"].BackgroundTransparency = 1
+	Converted["_Items"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Items"].BorderMode = Enum.BorderMode.Inset
+	Converted["_Items"].BorderSizePixel = 0
+	Converted["_Items"].Position = UDim2.new(0.0195264742, 0, 0.147135794, 0)
+	Converted["_Items"].Size = UDim2.new(0.958666801, 0, 0.818181872, 0)
+	Converted["_Items"].Name = "Items"
+	Converted["_Items"].Parent = Converted["_Main"]
+
+	Converted["_Template"].BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+	Converted["_Template"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Template"].BorderSizePixel = 0
+	Converted["_Template"].Position = UDim2.new(0.00491400482, 0, -0.0215054583, 0)
+	Converted["_Template"].Size = UDim2.new(0, 91, 0, 92)
+	Converted["_Template"].Visible = false
+	Converted["_Template"].Name = "Template"
+	Converted["_Template"].Parent = Converted["_Items"]
+
+	Converted["_UICorner"].CornerRadius = UDim.new(0, 4)
+	Converted["_UICorner"].Parent = Converted["_Template"]
+
+	Converted["_Name"].Font = Enum.Font.SourceSansSemibold
+	Converted["_Name"].RichText = true
+	Converted["_Name"].Text = "N/A"
+	Converted["_Name"].TextColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Name"].TextSize = 14
+	Converted["_Name"].BackgroundColor3 = Color3.fromRGB(91, 91, 91)
+	Converted["_Name"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Name"].BorderSizePixel = 0
+	Converted["_Name"].Position = UDim2.new(0.107142858, 0, 0.746206105, 0)
+	Converted["_Name"].Size = UDim2.new(0, 69, 0, 16)
+	Converted["_Name"].Name = "ItemName"
+	Converted["_Name"].Parent = Converted["_Template"]
+
+	Converted["_UICorner1"].CornerRadius = UDim.new(0, 3)
+	Converted["_UICorner1"].Parent = Converted["_Name"]
+
+	Converted["_Image"].Image = "rbxassetid://9322303767"
+	Converted["_Image"].BackgroundColor3 = Color3.fromRGB(57, 57, 57)
+	Converted["_Image"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_Image"].BorderSizePixel = 0
+	Converted["_Image"].Position = UDim2.new(0.107142858, 0, 0.0652173907, 0)
+	Converted["_Image"].Size = UDim2.new(0, 69, 0, 61)
+	Converted["_Image"].Name = "Image"
+	Converted["_Image"].Parent = Converted["_Template"]
+
+	Converted["_UICorner2"].CornerRadius = UDim.new(0, 3)
+	Converted["_UICorner2"].Parent = Converted["_Image"]
+
+	Converted["_UIListLayout"].Padding = UDim.new(0.00999999978, 0)
+	Converted["_UIListLayout"].Wraps = true
+	Converted["_UIListLayout"].FillDirection = Enum.FillDirection.Horizontal
+	Converted["_UIListLayout"].Parent = Converted["_Items"]
+
+	Converted["_PlayerName"].Font = Enum.Font.SourceSansSemibold
+	Converted["_PlayerName"].RichText = true
+	Converted["_PlayerName"].Text = playerName .. "'s Inventory"
+	Converted["_PlayerName"].TextColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_PlayerName"].TextScaled = true
+	Converted["_PlayerName"].TextSize = 14
+	Converted["_PlayerName"].TextWrapped = true
+	Converted["_PlayerName"].BackgroundColor3 = Color3.fromRGB(91, 91, 91)
+	Converted["_PlayerName"].BorderColor3 = Color3.fromRGB(0, 0, 0)
+	Converted["_PlayerName"].BorderSizePixel = 0
+	Converted["_PlayerName"].Position = UDim2.new(0.0195262749, 0, 0.041660659, 0)
+	Converted["_PlayerName"].Size = UDim2.new(0.958667159, 0, 0.0772727355, 0)
+	Converted["_PlayerName"].Name = "PlayerName"
+	Converted["_PlayerName"].Parent = Converted["_Main"]
+
+	Converted["_UICorner3"].CornerRadius = UDim.new(0, 2)
+	Converted["_UICorner3"].Parent = Converted["_PlayerName"]
+
+	Converted["_UICorner4"].CornerRadius = UDim.new(0, 4)
+	Converted["_UICorner4"].Parent = Converted["_Main"]
+
+	Converted._guiRef = Converted
+
+	return Converted
+end
+
+local function addItem(gui, itemName, itemImageId)
+	local newItem = gui["_Template"]:Clone()
+	newItem.Visible = true
+	newItem.Parent = gui["_Items"]
+	newItem.Name = itemName
+	newItem.ItemName.Text = itemName
+	newItem["Image"].Image = "rbxassetid://" .. tostring(itemImageId)
+end
+
+local function clearItems(gui)
+	for _, child in ipairs(gui["_Items"]:GetChildren()) do
+		if child.Name ~= "Template" and child.Name ~= "UIListLayout" then
+			child:Destroy()
+		end
+	end
+end
+
+local function updateTools(gui, player)
+	clearItems(gui)
+
+	local character = player.Character
+	if not character then return end
+
+	local tools = character:GetChildren()
+	for _, tool in ipairs(tools) do
+		if tool:IsA("Tool") then
+			local imageId = tool:FindFirstChild("TextureId")
+			local toolImage = imageId and imageId.Value or "9322303767"
+			addItem(gui, tool.Name, toolImage)
+		end
+	end
+end
+
+local function getHeadScreenPosition(player)
+	local character = player.Character
+	if not character then return nil end
+
+	local head = character:FindFirstChild("Head")
+	if not head then return nil end
+
+	local camera = workspace.CurrentCamera
+	if not camera then return nil end
+
+	local screenPos, onScreen = camera:WorldToScreenPoint(head.Position + Vector3.new(0, 3, 0)) -- slightly above head
+	if not onScreen then return nil end
+
+	return screenPos
+end
+
+function InventoryViewer.new(playerName)
+	if type(playerName) == "userdata" and playerName:IsA("Player") then
+		playerName = playerName.Name
+	end
+
+	if activeViewers[playerName] then
+		return activeViewers[playerName]
+	end
+
+	local player = Players:FindFirstChild(playerName)
+	if not player then
+		warn("Player not found: " .. playerName)
+		return nil
+	end
+
+	local gui = createGUI(playerName)
+
+	local viewerData = {
+		gui = gui,
+		player = player,
+		connections = {},
+		updateConnection = nil,
+		toolConnections = {},
+		enabled = true
+	}
+
+	local function updatePosition()
+		if not viewerData.enabled then return end
+
+		local screenPos = getHeadScreenPosition(player)
+		if screenPos then
+			local camera = workspace.CurrentCamera
+			if not camera then return end
+
+			local viewportSize = camera.ViewportSize
+			if not viewportSize then return end
+
+			local xScale = screenPos.X / viewportSize.X
+			local yScale = screenPos.Y / viewportSize.Y
+
+			gui["_Main"].Position = UDim2.new(
+				xScale - 0.089, 0,
+				yScale - 0.1, 0
+			)
+		end
+	end
+
+	local function refreshTools()
+		updateTools(gui, player)
+	end
+
+	local function setupToolMonitoring()
+		for _, conn in ipairs(viewerData.toolConnections) do
+			conn:Disconnect()
+		end
+		viewerData.toolConnections = {}
+
+		local character = player.Character
+		if not character then return end
+
+		local addedConn = character.ChildAdded:Connect(function(child)
+			if child:IsA("Tool") then
+				refreshTools()
+			end
+		end)
+		table.insert(viewerData.toolConnections, addedConn)
+
+		local removedConn = character.ChildRemoved:Connect(function(child)
+			if child:IsA("Tool") then
+				refreshTools()
+			end
+		end)
+		table.insert(viewerData.toolConnections, removedConn)
+	end
+
+	local charConn = player.CharacterAdded:Connect(function(newChar)
+		refreshTools()
+		setupToolMonitoring()
+	end)
+	table.insert(viewerData.connections, charConn)
+
+	local charRemovedConn = player.CharacterRemoving:Connect(function()
+		clearItems(gui)
+	end)
+	table.insert(viewerData.connections, charRemovedConn)
+
+	local updateConn = RunService.RenderStepped:Connect(function()
+		updatePosition()
+	end)
+	viewerData.updateConnection = updateConn
+
+	task.wait(0.1)
+	refreshTools()
+	setupToolMonitoring()
+
+	activeViewers[playerName] = viewerData
+
+	return {
+		gui = gui,
+		viewerData = viewerData,
+
+		SetEnabled = function(self, enabled)
+			viewerData.enabled = enabled
+			gui["_Inventory"].Enabled = enabled
+			if not enabled then
+				clearItems(gui)
+			else
+				refreshTools()
+			end
+		end,
+
+		Destroy = function(self)
+			if activeViewers[playerName] then
+				activeViewers[playerName] = nil
+			end
+
+			for _, conn in ipairs(viewerData.connections) do
+				conn:Disconnect()
+			end
+			for _, conn in ipairs(viewerData.toolConnections) do
+				conn:Disconnect()
+			end
+			if viewerData.updateConnection then
+				viewerData.updateConnection:Disconnect()
+			end
+
+			if gui["_Inventory"] then
+				gui["_Inventory"]:Destroy()
+			end
+		end,
+
+		Refresh = function(self)
+			refreshTools()
+		end,
+
+		GetPlayer = function(self)
+			return player
+		end
+	}
+end
+
+function InventoryViewer.DestroyAll()
+	for playerName, viewer in pairs(activeViewers) do
+		if viewer.gui and viewer.gui["_Inventory"] then
+			viewer.gui["_Inventory"]:Destroy()
+		end
+		for _, conn in ipairs(viewer.connections or {}) do
+			conn:Disconnect()
+		end
+		for _, conn in ipairs(viewer.toolConnections or {}) do
+			conn:Disconnect()
+		end
+		if viewer.updateConnection then
+			viewer.updateConnection:Disconnect()
+		end
+	end
+	activeViewers = {}
+end
+
+return InventoryViewer
